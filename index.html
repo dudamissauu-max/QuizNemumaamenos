@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nem Uma a Menos — Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1E3A8A;
+    --magenta: #E91E63;
+    --violeta: #9C27B0;
+    --coral: #FF6B6B;
+    --laranja: #FF8C42;
+    --amarelo: #FFD700;
+    --off-white: #FDF8F5;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--azul);
+    font-family: 'Hind Siliguri', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    background: var(--off-white);
+    border-radius: 4px;
+    width: 100%;
+    max-width: 520px;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+  }
+  .topbar {
+    background: var(--azul);
+    padding: 28px 36px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .topbar::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: var(--violeta);
+    opacity: 0.2;
+  }
+  .topbar-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+  .topbar h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900; font-size: 26px;
+    color: white; line-height: 1.1;
+    position: relative; z-index: 1;
+  }
+  .topbar h1 span { color: var(--coral); }
+  .strip { display: flex; height: 5px; }
+  .strip div { flex: 1; }
+  .progress-wrap { background: #e8e3df; height: 4px; }
+  .progress-fill { height: 100%; background: var(--magenta); transition: width 0.45s ease; }
+  .progress-label {
+    text-align: right;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 1px;
+    color: #bbb;
+    padding: 6px 36px 0;
+  }
+  .step { display: none; padding: 28px 36px 36px; animation: fadeIn 0.3s ease both; }
+  .step.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .step-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900; font-size: 20px;
+    color: var(--azul); margin-bottom: 6px;
+  }
+  .step-sub { font-size: 14px; color: #777; line-height: 1.55; margin-bottom: 24px; }
+  label {
+    display: block;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700; font-size: 11px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--azul); margin-bottom: 8px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e0dbd7;
+    border-radius: 2px;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 16px; color: #1a1a1a;
+    background: white; outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 20px;
+  }
+  input[type="text"]:focus { border-color: var(--magenta); }
+  .category-label {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--violeta);
+    margin: 20px 0 10px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .chip {
+    padding: 8px 14px;
+    border: 2px solid #e0dbd7;
+    border-radius: 999px;
+    font-size: 13px; color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    background: white;
+  }
+  .chip:hover { border-color: var(--magenta); color: var(--magenta); }
+  .chip.sel-magenta  { background: var(--magenta);  border-color: var(--magenta);  color: white; }
+  .chip.sel-violeta  { background: var(--violeta);  border-color: var(--violeta);  color: white; }
+  .chip.sel-laranja  { background: var(--laranja);  border-color: var(--laranja);  color: white; }
+  .chip.sel-coral    { background: var(--coral);    border-color: var(--coral);    color: white; }
+  .counter { font-size: 13px; color: #aaa; margin: 12px 0 24px; }
+  .counter span { color: var(--magenta); font-weight: 600; }
+  .quiz-question {
+    background: white;
+    border-radius: 4px;
+    padding: 20px;
+    margin-bottom: 14px;
+    border: 2px solid #f0ecea;
+    transition: border-color 0.2s;
+  }
+  .quiz-question.answered { border-color: var(--violeta); }
+  .q-text {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700; font-size: 15px;
+    color: var(--azul);
+    margin-bottom: 14px;
+    line-height: 1.35;
+  }
+  .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .q-opt {
+    padding: 12px 10px;
+    border: 2px solid #e0dbd7;
+    border-radius: 3px;
+    text-align: center;
+    font-size: 14px; color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    background: var(--off-white);
+    line-height: 1.3;
+  }
+  .q-opt:hover { border-color: var(--magenta); color: var(--magenta); background: white; }
+  .q-opt.chosen { background: var(--violeta); border-color: var(--violeta); color: white; font-weight: 600; }
+  .quiz-progress {
+    font-size: 12px; color: #bbb;
+    text-align: right;
+    margin-bottom: 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700; letter-spacing: 1px;
+  }
+  .btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--magenta);
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700; font-size: 13px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    border: none; border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 4px;
+  }
+  .btn:hover { background: var(--azul); transform: translateY(-1px); }
+  .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--azul);
+    color: var(--azul);
+    margin-top: 10px;
+  }
+  .btn-outline:hover { background: var(--azul); color: white; }
+  .done-screen { text-align: center; padding: 48px 0; }
+  .done-emoji {
+    font-size: 60px;
+    animation: pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    display: block; margin-bottom: 20px;
+  }
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .done-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900; font-size: 22px;
+    color: var(--azul); margin-bottom: 10px;
+  }
+  .done-sub { font-size: 14px; color: #777; line-height: 1.7; margin-bottom: 28px; }
+  .done-name {
+    display: inline-block;
+    background: var(--violeta);
+    color: white;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700; font-size: 16px;
+    padding: 8px 20px; border-radius: 999px;
+    margin-bottom: 28px;
+  }
+  .error-msg {
+    background: #fff0f0;
+    border: 2px solid var(--coral);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #c0392b;
+    margin-top: 12px;
+    display: none;
+  }
+  @media (max-width: 420px) {
+    .step { padding: 24px 22px 30px; }
+    .topbar { padding: 22px 24px 20px; }
+    .progress-label { padding: 6px 22px 0; }
+    .q-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="topbar">
+    <div class="topbar-label">Dinâmica de Apresentação</div>
+    <h1>Nem Uma<br><span>a Menos</span></h1>
+  </div>
+  <div class="strip">
+    <div style="background:var(--magenta)"></div>
+    <div style="background:var(--violeta)"></div>
+    <div style="background:var(--azul)"></div>
+    <div style="background:var(--laranja)"></div>
+    <div style="background:var(--coral)"></div>
+    <div style="background:var(--amarelo)"></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-label" id="progressLabel">Etapa 1 de 3</div>
+
+  <!-- STEP 1: NOME -->
+  <div class="step active" id="step1">
+    <div class="step-title">Oi! Qual é o seu nome? 👋</div>
+    <div class="step-sub">Vamos usá-lo para encontrar sua dupla perfeita na dinâmica.</div>
+    <label>Seu nome</label>
+    <input type="text" id="nameInput" placeholder="Digite seu nome..." maxlength="40">
+    <button class="btn" id="btnStep1" onclick="goStep2()" disabled>Continuar →</button>
+  </div>
+
+  <!-- STEP 2: HOBBIES -->
+  <div class="step" id="step2">
+    <div class="step-title">O que você curte fazer? 🎉</div>
+    <div class="step-sub">Selecione <strong>1 hobbie por categoria</strong> que mais combina com você!</div>
+    <div class="category-label">📚 Cultura & Entretenimento</div>
+    <div class="chips">
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">📖 Ler livros</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">🎬 Cinema</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">📺 Séries</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">🎭 Teatro</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">🎵 Shows & Música</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">🎮 Jogos</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">🎨 Arte & Museus</div>
+      <div class="chip" data-cat="cultura" onclick="toggleChip(this,'sel-magenta','cultura')">🎙️ Podcasts</div>
+    </div>
+    <div class="category-label">🏃 Esportes & Movimento</div>
+    <div class="chips">
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">🧘 Yoga / Meditação</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">🏋️ Academia</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">🚶 Caminhada / Trilha</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">🏊 Natação</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">🚴 Ciclismo</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">💃 Dança</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">🥊 Artes Marciais</div>
+      <div class="chip" data-cat="esporte" onclick="toggleChip(this,'sel-violeta','esporte')">⚽ Futebol / Vôlei</div>
+    </div>
+    <div class="category-label">🍳 Casa & Criatividade</div>
+    <div class="chips">
+      <div class="chip" data-cat="casa" onclick="toggleChip(this,'sel-laranja','casa')">👩‍🍳 Cozinhar</div>
+      <div class="chip" data-cat="casa" onclick="toggleChip(this,'sel-laranja','casa')">✂️ Artesanato</div>
+      <div class="chip" data-cat="casa" onclick="toggleChip(this,'sel-laranja','casa')">📸 Fotografia</div>
+      <div class="chip" data-cat="casa" onclick="toggleChip(this,'sel-laranja','casa')">✍️ Escrever</div>
+      <div class="chip" data-cat="casa" onclick="toggleChip(this,'sel-laranja','casa')">🌱 Plantas</div>
+      <div class="chip" data-cat="casa" onclick="toggleChip(this,'sel-laranja','casa')">🧶 Crochê / Tricô</div>
+    </div>
+    <div class="category-label">🌍 Social & Estilo de Vida</div>
+    <div class="chips">
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">✈️ Viajar</div>
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">☕ Cafés & Restaurantes</div>
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">🛍️ Moda & Estilo</div>
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">🐾 Animais</div>
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">🌿 Meio Ambiente</div>
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">🤝 Voluntariado</div>
+      <div class="chip" data-cat="social" onclick="toggleChip(this,'sel-coral','social')">💬 Debates & Política</div>
+    </div>
+    <div class="counter">Categorias preenchidas: <span id="chipCount">0</span> de 4</div>
+    <button class="btn" id="btnStep2" onclick="goStep3()" disabled>Continuar →</button>
+  </div>
+
+  <!-- STEP 3: QUIZ -->
+  <div class="step" id="step3">
+    <div class="step-title">Agora vem o quiz! ✨</div>
+    <div class="step-sub">Escolha a opção que mais combina com você. Não tem resposta certa — só a sua!</div>
+    <div class="quiz-progress" id="quizProgress">0 de 8 respondidas</div>
+    <div class="quiz-question" id="q0">
+      <div class="q-text">🎉 Você prefere…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(0,this,'Festa com amigos')">🥳 Festa com amigos</div>
+        <div class="q-opt" onclick="answerQ(0,this,'Noite tranquila em casa')">🏠 Noite tranquila em casa</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q1">
+      <div class="q-text">☀️ Seu lugar ideal de férias…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(1,this,'Praia e mar')">🏖️ Praia e mar</div>
+        <div class="q-opt" onclick="answerQ(1,this,'Montanha e natureza')">🏔️ Montanha e natureza</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q2">
+      <div class="q-text">☕ De manhã, você é mais…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(2,this,'Café fortão')">☕ Café fortão</div>
+        <div class="q-opt" onclick="answerQ(2,this,'Chá quentinho')">🍵 Chá quentinho</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q3">
+      <div class="q-text">🌙 Quanto ao horário…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(3,this,'Manhã — acordo cedo')">🌅 Manhã — acordo cedo</div>
+        <div class="q-opt" onclick="answerQ(3,this,'Noite — durmo tarde')">🌙 Noite — durmo tarde</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q4">
+      <div class="q-text">📱 No celular, você passa mais tempo…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(4,this,'Redes sociais e fotos')">📸 Redes sociais e fotos</div>
+        <div class="q-opt" onclick="answerQ(4,this,'Músicas e podcasts')">🎧 Músicas e podcasts</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q5">
+      <div class="q-text">🍕 Na hora de comer…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(5,this,'Salgado sempre')">🍕 Salgado sempre!</div>
+        <div class="q-opt" onclick="answerQ(5,this,'Doce com certeza')">🍰 Doce, com certeza!</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q6">
+      <div class="q-text">🗓️ Para planejar, você prefere…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(6,this,'Planejar tudo antes')">📋 Planejar tudo antes</div>
+        <div class="q-opt" onclick="answerQ(6,this,'Improvisar')">🎲 Improvisar!</div>
+      </div>
+    </div>
+    <div class="quiz-question" id="q7">
+      <div class="q-text">💬 Quando tem um problema…</div>
+      <div class="q-options">
+        <div class="q-opt" onclick="answerQ(7,this,'Converso com alguém')">🗣️ Converso com alguém</div>
+        <div class="q-opt" onclick="answerQ(7,this,'Resolvo sozinha primeiro')">🤔 Resolvo sozinha primeiro</div>
+      </div>
+    </div>
+    <div class="error-msg" id="errorMsg">Erro ao enviar. Verifique sua conexão e tente novamente.</div>
+    <button class="btn" id="btnStep3" onclick="submitForm()" disabled style="margin-top:24px;">Enviar respostas 💜</button>
+  </div>
+
+  <!-- STEP 4: CONCLUÍDO -->
+  <div class="step" id="step4">
+    <div class="done-screen">
+      <span class="done-emoji">💜</span>
+      <div class="done-title">Respostas enviadas!</div>
+      <div class="done-name" id="doneName"></div>
+      <div class="done-sub">Aguarde a organização liberar os matches.<br>Quando estiver pronto, clique abaixo para ver<br>com quem você deu match! 🎉</div>
+      <button class="btn" onclick="verMatch()">Ver meu match →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://oyfhmqrrrfdwygxmpxxz.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im95ZmhtcXJycmZkd3lneG1weHh6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMTczOTUsImV4cCI6MjA5Njg5MzM5NX0.FDw4rDPCYLf8UidguHj5vdw_BjN4-OafRhpvoy3hhCw';
+
+// URL do arquivo de resultados — altere após hospedar
+const RESULTS_URL = 'https://matches-taupe.vercel.app/';
+
+let currentName = '';
+let selectedHobbies = [];
+let quizAnswers = {};
+let quizAnswered = 0;
+const TOTAL_Q = 8;
+
+const steps = ['step1','step2','step3','step4'];
+const pcts  = [8, 35, 70, 100];
+const lbls  = ['Etapa 1 de 3','Etapa 2 de 3','Etapa 3 de 3',''];
+
+function showStep(id) {
+  steps.forEach(s => document.getElementById(s).classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = steps.indexOf(id);
+  document.getElementById('progressFill').style.width = pcts[idx] + '%';
+  document.getElementById('progressLabel').textContent = lbls[idx];
+  window.scrollTo(0,0);
+}
+
+// Nome
+document.getElementById('nameInput').addEventListener('input', function() {
+  document.getElementById('btnStep1').disabled = this.value.trim().length < 2;
+});
+document.getElementById('nameInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && this.value.trim().length >= 2) goStep2();
+});
+
+function goStep2() {
+  currentName = document.getElementById('nameInput').value.trim();
+  if (!currentName) return;
+  showStep('step2');
+}
+
+// Chips
+function toggleChip(el, cls, categoria) {
+  const hobby = el.textContent.trim();
+  const active = ['sel-magenta','sel-violeta','sel-laranja','sel-coral'].some(c => el.classList.contains(c));
+
+  if (active) {
+    el.classList.remove('sel-magenta','sel-violeta','sel-laranja','sel-coral');
+    selectedHobbies = selectedHobbies.filter(h => h !== hobby);
+  } else {
+    // Remove seleção anterior da mesma categoria
+    document.querySelectorAll(`.chip[data-cat="${categoria}"]`).forEach(c =>
+      c.classList.remove('sel-magenta','sel-violeta','sel-laranja','sel-coral')
+    );
+    selectedHobbies = selectedHobbies.filter(h => !document.querySelector(`.chip[data-cat="${categoria}"]`)?.textContent.includes(h));
+    el.classList.add(cls);
+    selectedHobbies.push(hobby);
+  }
+
+  // Conta categorias preenchidas
+  const cats = new Set();
+  document.querySelectorAll('.chip.sel-magenta, .chip.sel-violeta, .chip.sel-laranja, .chip.sel-coral').forEach(c => {
+    cats.add(c.dataset.cat);
+  });
+  document.getElementById('chipCount').textContent = cats.size;
+  document.getElementById('btnStep2').disabled = cats.size < 4;
+}
+
+function goStep3() {
+  if (selectedHobbies.length < 3) return;
+  showStep('step3');
+}
+
+// Quiz
+function answerQ(idx, el, value) {
+  const q = document.getElementById('q' + idx);
+  const wasAnswered = q.classList.contains('answered');
+  q.querySelectorAll('.q-opt').forEach(o => o.classList.remove('chosen'));
+  el.classList.add('chosen');
+  if (!wasAnswered) { q.classList.add('answered'); quizAnswered++; }
+  quizAnswers[idx] = value;
+  document.getElementById('quizProgress').textContent = quizAnswered + ' de ' + TOTAL_Q + ' respondidas';
+  document.getElementById('btnStep3').disabled = quizAnswered < TOTAL_Q;
+}
+
+// Enviar pro Supabase
+async function submitForm() {
+  const btn = document.getElementById('btnStep3');
+  const errEl = document.getElementById('errorMsg');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+  errEl.style.display = 'none';
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/quiz_respostas`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        nome: currentName,
+        hobbies: selectedHobbies,
+        quiz: quizAnswers
+      })
+    });
+
+    if (!res.ok) throw new Error('Erro ' + res.status);
+
+    // Salva nome no localStorage pra pré-preencher na tela de resultados
+    localStorage.setItem('nuam_nome', currentName);
+
+    document.getElementById('doneName').textContent = currentName;
+    showStep('step4');
+  } catch(e) {
+    errEl.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Enviar respostas 💜';
+  }
+}
+
+function verMatch() {
+  window.location.href = RESULTS_URL;
+}
+</script>
+</body>
+</html>
